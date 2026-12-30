@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BRAWL SCHOOL! - 온라인 학교 브롤스타즈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <!-- ACCOUNT LOGIN / CREATE MODAL -->
+    <div class="auth-overlay hidden" id="auth-overlay">
+      <div class="auth-card">
+        <div class="logo-tag">ONLINE SCHOOL SERVER</div>
+        <h2 class="auth-title">BRAWL SCHOOL 로그인</h2>
+        <p class="auth-sub">닉네임과 비밀번호로 계정을 만들거나 로그인하세요!</p>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" type="button">로그인</button>
+          <button class="auth-tab" id="tab-register" type="button">새 계정 만들기</button>
+        </div>
+
+        <div class="auth-input-group">
+          <label for="input-nickname">닉네임 (2~12자)</label>
+          <input type="text" id="input-nickname" maxlength="12" placeholder="예: 은찬짱123" autocomplete="off" />
+        </div>
+
+        <div class="auth-input-group">
+          <label for="input-password">비밀번호 (4자 이상)</label>
+          <input type="password" id="input-password" maxlength="24" placeholder="비밀번호 입력" autocomplete="off" />
+        </div>
+
+        <div class="auth-error hidden" id="auth-error"></div>
+
+        <button id="btn-auth-submit" class="brawl-play-btn">로그인하기!</button>
+      </div>
+    </div>
+
+    <!-- LOBBY / BRAWLER SELECT SCREEN -->
+    <div class="lobby-screen" id="lobby-screen">
+      <header class="lobby-header">
+        <div class="logo-wrap">
+          <span class="logo-tag">ONLINE SCHOOL ARENA</span>
+          <h1 class="lobby-title">BRAWL SCHOOL ★</h1>
+        </div>
+        <div class="header-actions">
+          <div class="profile-pill" id="profile-pill" title="계정 / 닉네임 변경">
+            <img id="profile-avatar" class="profile-mini-img" alt="프로필" />
+            <div class="profile-text">
+              <span id="profile-name">플레이어</span>
+              <small id="profile-trophies">🏆 0</small>
+            </div>
+            <span class="edit-badge">변경</span>
+          </div>
+          <button id="btn-leaderboard" class="icon-pill">🏆 랭킹</button>
+          <button id="btn-mobile-toggle" class="icon-pill">📱 터치패드: AUTO</button>
+          <button id="btn-mute-lobby" class="icon-pill">🔊 사운드</button>
+        </div>
+      </header>
+
+      <div class="lobby-main">
+        <!-- Brawler Selection Cards -->
+        <section class="brawler-select-section">
+          <div class="section-heading">브롤러 선택 (캐릭터를 골라주세요)</div>
+          <div class="brawler-cards" id="brawler-cards"></div>
+        </section>
+
+        <!-- Selected Brawler Detail & Mode Panel -->
+        <aside class="detail-panel" id="detail-panel">
+          <div class="detail-top">
+            <div class="detail-portrait-wrap">
+              <img id="detail-photo" class="detail-photo" alt="선택한 브롤러" />
+              <canvas id="detail-preview" width="140" height="140"></canvas>
+            </div>
+            <div class="detail-info">
+              <div class="detail-role-badge" id="detail-role">서포터 / 음파</div>
+              <h2 class="detail-name" id="detail-name">조은찬</h2>
+              <p class="detail-desc" id="detail-desc"></p>
+            </div>
+          </div>
+
+          <div class="skills-list" id="skills-list"></div>
+
+          <div class="mode-selector">
+            <div class="section-heading">게임 모드</div>
+            <div class="mode-chips">
+              <button class="mode-chip active" data-mode="showdown">🏆 솔로 쇼다운<small>최후의 1인 생존</small></button>
+              <button class="mode-chip" data-mode="gemgrab">💎 3v3 젬 그랩<small>보석 10개 쟁탈전</small></button>
+              <button class="mode-chip" data-mode="brawlball">⚽ 3v3 브롤볼<small>2골 선취 축구 대결</small></button>
+            </div>
+          </div>
+
+          <div class="play-row">
+            <button id="btn-play" class="brawl-play-btn">빠른 매칭 (AI)</button>
+            <div class="room-join-box">
+              <input type="text" id="input-room-code" maxlength="10" value="SCHOOL1" placeholder="방 코드" />
+              <button id="btn-join-room" class="brawl-sec-btn">👥 친구 방 입장</button>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <span><strong>이동:</strong> WASD / 왼쪽 조이스틱</span>
+            <span><strong>공격/슛:</strong> SPACE(자동) · 좌클릭 · 오른쪽 패드</span>
+            <span><strong>궁:</strong> E</span>
+            <span><strong>가젯:</strong> F</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD MODAL -->
+    <div class="auth-overlay hidden" id="leaderboard-overlay">
+      <div class="auth-card leaderboard-card">
+        <div class="logo-tag">SCHOOL SERVER RANKING</div>
+        <h2 class="auth-title">🏆 학교 서버 트로피 랭킹</h2>
+        <div class="leaderboard-list" id="leaderboard-list"></div>
+        <button id="btn-close-lb" class="brawl-sec-btn">닫기</button>
+      </div>
+    </div>
+
+    <!-- MULTIPLAYER ROOM LOBBY MODAL -->
+    <div class="auth-overlay hidden" id="room-overlay">
+      <div class="auth-card matchmaking-card">
+        <div class="logo-tag">REALTIME MULTIPLAYER ROOM</div>
+        <h2 class="auth-title" id="room-title">방 코드: SCHOOL1</h2>
+        <p class="auth-sub" id="room-sub">친구들에게 같은 방 코드를 알려주세요! (남은 자리는 AI가 채워줍니다)</p>
+        <div class="mm-players" id="room-players"></div>
+        <div class="room-actions">
+          <button id="btn-room-start" class="brawl-play-btn">🔥 방 전원 전투 시작!</button>
+          <button id="btn-room-leave" class="brawl-sec-btn">방 나가기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATCHMAKING OVERLAY -->
+    <div class="auth-overlay hidden" id="matchmaking-overlay">
+      <div class="auth-card matchmaking-card">
+        <div class="logo-tag">ONLINE MATCHMAKING</div>
+        <h2 class="auth-title" id="mm-title">플레이어 찾는 중...</h2>
+        <p class="auth-sub" id="mm-sub">서버 연결 중 (KR-SCHOOL-01)</p>
+        <div class="mm-players" id="mm-players"></div>
+      </div>
+    </div>
+
+    <!-- IN-GAME ARENA SCREEN -->
+    <div class="arena-screen hidden" id="arena-screen">
+      <canvas id="gameCanvas" width="1080" height="640"></canvas>
+
+      <!-- Top HUD -->
+      <div class="arena-hud">
+        <div class="hud-left">
+          <div class="hud-player-card">
+            <img id="hud-avatar" class="hud-avatar" alt="플레이어" />
+            <div class="hud-player-meta">
+              <div class="hud-player-name" id="hud-name">조은찬</div>
+              <div class="hud-hp-row">
+                <div class="hud-hp-bar"><div class="hud-hp-fill" id="hud-hp-fill"></div></div>
+                <span class="hud-hp-text" id="hud-hp-text">5200 / 5200</span>
+              </div>
+              <div class="hud-stat-chips">
+                <span class="stat-chip power-chip" id="hud-cubes">⚡ 파워큐브 0</span>
+                <span class="stat-chip gem-chip hidden" id="hud-my-gems">💎 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="mode-pill" id="hud-mode-pill">생존자 6 / 6</div>
+          <div class="gem-scoreboard hidden" id="gem-scoreboard">
+            <span class="team-blue">우리팀 <strong id="score-blue">0</strong></span>
+            <span class="vs-sep">:</span>
+            <span class="team-red"><strong id="score-red">0</strong> 상대팀</span>
+          </div>
+          <div class="countdown-banner hidden" id="countdown-banner">카운트다운 15초!</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-controls-mini">
+            <button id="btn-mute-game" class="mini-btn">🔊</button>
+            <button id="btn-exit-game" class="mini-btn">나가기</button>
+          </div>
+          <div class="kill-feed" id="kill-feed"></div>
+        </div>
+      </div>
+
+      <!-- Mobile Virtual Dual Joysticks Overlay -->
+      <div class="mobile-controls hidden" id="mobile-controls">
+        <div class="joy-zone left-joy-zone" id="left-joy-zone">
+          <div class="joy-base" id="left-joy-base">
+            <div class="joy-stick" id="left-joy-stick"></div>
+          </div>
+          <span class="joy-hint">이동</span>
+        </div>
+
+        <div class="right-touch-cluster">
+          <div class="joy-zone aim-joy-zone" id="aim-joy-zone">
+            <div class="joy-base aim-base" id="aim-joy-base">
+              <div class="joy-stick aim-stick" id="aim-joy-stick">🔥</div>
+            </div>
+            <span class="joy-hint">탭:자동 / 드래그:조준</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Skill & Ammo HUD -->
+      <div class="bottom-hud">
+        <div class="ammo-hud" id="ammo-hud">
+          <div class="ammo-slot"><div class="ammo-fill" id="ammo-0"></div></div>
+          <div class="ammo-slot"><div class="ammo-fill" id="ammo-1"></div></div>
+          <div class="ammo-slot"><div class="ammo-fill" id="ammo-2"></div></div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="skill-circle gadget-circle" id="btn-gadget" title="가젯 (F)">
+            <span class="circle-icon" id="gadget-icon">🎧</span>
+            <span class="circle-label">가젯 [F]</span>
+            <span class="gadget-count" id="gadget-count">3</span>
+          </button>
+
+          <button class="skill-circle super-circle" id="btn-super" title="특수공격 (E)">
+            <svg class="super-ring" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="35" class="ring-bg" />
+              <circle cx="40" cy="40" r="35" class="ring-prog" id="super-ring-prog" />
+            </svg>
+            <span class="circle-icon" id="super-icon">🎈</span>
+            <span class="circle-label" id="super-pct">0% [E]</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Match Result Overlay -->
+      <div class="result-overlay hidden" id="result-overlay">
+        <div class="result-card">
+          <div class="result-badge" id="result-badge">VICTORY!</div>
+          <h2 class="result-title" id="result-title">1위! 학교 최강 브롤러!</h2>
+          <div class="result-portrait-row">
+            <img id="result-photo" class="result-photo" alt="결과" />
+            <div class="result-stats" id="result-stats"></div>
+          </div>
+          <div class="result-actions">
+            <button id="btn-rematch" class="brawl-play-btn">다시 한 판!</button>
+            <button id="btn-back-lobby" class="brawl-sec-btn">브롤러 선택</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="brawlers.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
